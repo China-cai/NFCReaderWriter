@@ -19,6 +19,8 @@ targets:
     deploymentTarget: "15.0"
     sources:
       - path: NFCReaderWriter
+        excludes:
+          - Resources/Info.plist
     info:
       path: NFCReaderWriter/Resources/Info.plist
     settings:

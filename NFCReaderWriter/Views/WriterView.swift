@@ -44,8 +44,18 @@ struct WriterView: View {
                 Section("写入内容") {
                     switch writeType {
                     case .text:
-                        TextField("要写入的文本...", text: $textContent, axis: .vertical)
-                            .lineLimit(3...6)
+                        TextEditor(text: $textContent)
+                            .frame(minHeight: 80, maxHeight: 150)
+                            .overlay(
+                                Group {
+                                    if textContent.isEmpty {
+                                        Text("要写入的文本...")
+                                            .foregroundStyle(.tertiary)
+                                            .padding(.leading, 4)
+                                    }
+                                }
+                                , alignment: .topLeading
+                            )
                         HStack {
                             Text("语言代码:")
                             TextField("zh", text: $languageCode)
