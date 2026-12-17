@@ -19,9 +19,8 @@ env:
 
 jobs:
   build:
-    runs-on: macos-14  # macOS Sonoma + Xcode 15
+    runs-on: macos-13  # macOS Ventura + Xcode 15.2（Intel runner，免费账号可用）
     timeout-minutes: 30
-    environment: main
 
     steps:
     - name: 📥 拉取代码
