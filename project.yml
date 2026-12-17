@@ -1,0 +1,50 @@
+# XcodeGen 项目配置
+# 用 YAML 替代 .xcodeproj，方便 GitHub Actions 自动生成
+# 在 GitHub Actions 里通过 brew install xcodegen && xcodegen generate 来生成项目
+
+name: NFCReaderWriter
+options:
+  bundleIdPrefix: com.nfcreaderwriter
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  xcodeVersion: "15.0"
+
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    DEVELOPMENT_TEAM: $(DEVELOPMENT_TEAM)
+    CODE_SIGN_STYLE: Automatic
+    PROVISIONING_PROFILE_SPECIFIER: ""
+    CODE_SIGN_IDENTITY: "Apple Development"
+    ENABLE_PREVIEWS: YES
+    SWIFT_VERSION: "5.9"
+
+targets:
+  NFCReaderWriter:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: NFCReaderWriter
+        excludes:
+          - "Resources/Info.plist"
+    info:
+      path: NFCReaderWriter/Resources/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nfcreaderwriter.app
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    dependencies:
+      - sdk: CoreNFC.framework
+    capabilities:
+      - name: Near Field Communication Tag Reading
+    preBuildScripts:
+      - name: Set DEVELOPMENT_TEAM
+        script: |
+          if [ -n "$TEAM_ID" ]; then
+            /usr/libexec/PlistBuddy -c "Set :DEVELOPMENT_TEAM $TEAM_ID" "${PROJECT_FILE_PATH}/project.pbxproj" 2>/dev/null || true
+          fi
