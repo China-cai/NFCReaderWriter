@@ -1,20 +1,12 @@
-# Codemagic CI/CD: 构建 iOS IPA（无签名，侧载用）
-# 免费版每月 500 分钟，够个人用
-# 注册：https://codemagic.io → GitHub 登录 → 选这个仓库 → 自动识别
-
 workflows:
   ios_unsigned:
     name: Build Unsigned IPA
-    instance_type: mac_mini_m1
+    instance_type: mac_mini_m2
     max_build_duration: 30
     environment:
       xcode: 16.0
-      vars:
-        APP_NAME: NFCReaderWriter
-        SCHEME: NFCReaderWriter
-
     scripts:
-      - name: Generate Xcode project (XcodeGen)
+      - name: Generate Xcode project
         script: |
           brew install xcodegen
           xcodegen generate
@@ -22,35 +14,24 @@ workflows:
       - name: Archive (unsigned)
         script: |
           xcodebuild archive \
-            -project ${APP_NAME}.xcodeproj \
-            -scheme ${SCHEME} \
+            -project NFCReaderWriter.xcodeproj \
+            -scheme NFCReaderWriter \
             -configuration Release \
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
-            -archivePath "$CM_BUILD_DIR/${APP_NAME}.xcarchive" \
+            -archivePath build/NFCReaderWriter.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_STYLE=Automatic \
-            2>&1 | tail -40
+            2>&1 | tail -50
 
-      - name: Package IPA manually (unsigned)
+      - name: Package IPA
         script: |
-          echo "📦 手动打包 IPA..."
-          mkdir -p "$CM_BUILD_DIR/Export/Payload"
-          APP_PATH=$(find "$CM_BUILD_DIR/${APP_NAME}.xcarchive/Products/Applications" -name "*.app" -maxdepth 1 | head -1)
-          echo "App path: $APP_PATH"
-          if [ -n "$APP_PATH" ]; then
-            cp -r "$APP_PATH" "$CM_BUILD_DIR/Export/Payload/"
-            cd "$CM_BUILD_DIR/Export"
-            zip -r "${APP_NAME}.ipa" Payload
-            rm -rf Payload
-            ls -la "$CM_BUILD_DIR/Export/"
-            echo "✅ IPA 生成成功"
-          else
-            echo "❌ 找不到 .app 文件"
-            find "$CM_BUILD_DIR/${APP_NAME}.xcarchive" -type f | head -30
-            exit 1
-          fi
+          echo "📦 打包 IPA..."
+          mkdir -p build/Export/Payload
+          cp -r build/NFCReaderWriter.xcarchive/Products/Applications/*.app build/Export/Payload/
+          cd build/Export && zip -r NFCReaderWriter.ipa Payload && rm -rf Payload
+          ls -la build/Export/
+          echo "✅ IPA 生成完成"
 
     artifacts:
-      - $CM_BUILD_DIR/Export/*.ipa
+      - build/Export/*.ipa
