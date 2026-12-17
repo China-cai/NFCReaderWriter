@@ -18,7 +18,7 @@ env:
 
 jobs:
   build:
-    runs-on: macos-13  # Intel runner，免费账号可用
+    runs-on: macos-12  # Monterey + Xcode 14.2（Intel，稳定排队短）
     timeout-minutes: 30
 
     steps:
